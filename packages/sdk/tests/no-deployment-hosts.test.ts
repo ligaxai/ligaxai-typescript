@@ -16,9 +16,11 @@ import { describe, expect, it } from 'vitest';
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 
 // A host under one of the company's domains, or a Cloud Run URL. The look-behind lets an e-mail
-// address (`security@…`) through: that is a contact, not an API root.
+// address (`security@…`) through: that is a contact, not an API root. The look-ahead lets the LigaX
+// catalogue id (`ligax.ai:genui/ligax/v1`, a name the API matches as a string) through: a host is
+// never followed by `:genui/`, so no URL can hide behind it.
 const HOST =
-  /(?<![@\w.-])(?:[a-z0-9-]+\.)*(?:ligax|ligaments)\.ai\b|[a-z0-9-]+\.[a-z0-9-]+\.run\.app\b/gi;
+  /(?<![@\w.-])(?:[a-z0-9-]+\.)*(?:ligax|ligaments)\.ai\b(?!:genui\/)|[a-z0-9-]+\.[a-z0-9-]+\.run\.app\b/gi;
 
 const SKIP_DIRS = new Set([
   '.git',

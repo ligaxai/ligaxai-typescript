@@ -32,6 +32,13 @@ const SDK_ENTRIES: Record<string, () => Promise<Record<string, unknown>>> = {
   '@ligaxai/sdk/webhooks': () => import('../src/webhooks.js'),
   '@ligaxai/sdk/errors': () => import('../src/errors.js'),
 };
+// Published from the ligaxai-genui repository, so their exports cannot be read from here; the READMEs
+// name only what that repository's own docs show. Anything else under @ligaxai/ is still checked.
+const EXTERNAL_ENTRIES = new Set([
+  '@ligaxai/genui',
+  '@ligaxai/genui/adapters',
+  '@ligaxai/genui-react',
+]);
 const TEXT_ENTRIES: Record<string, string> = {
   '@ligaxai/react': 'packages/react/src/index.ts',
   '@ligaxai/widget': 'packages/widget/src/index.ts',
@@ -90,6 +97,7 @@ describe.each(ALL_READMES)('%s', (path) => {
   it('imports only names the packages export', async () => {
     for (const { code } of blocks(text)) {
       for (const { names, from } of imports(code)) {
+        if (EXTERNAL_ENTRIES.has(from)) continue;
         const exported = SDK_ENTRIES[from]
           ? new Set(Object.keys(await SDK_ENTRIES[from]!()))
           : TEXT_ENTRIES[from]

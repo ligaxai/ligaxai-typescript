@@ -2,7 +2,8 @@ import { LigaX, type ClientOptions } from './client.js';
 import { APIError } from './core/errors.js';
 import type { HTTPMethod } from './core/base-client.js';
 import { defaultInput } from './lib/input.js';
-import type { ClientTokenCreateParams, EndUser, RunCreateParams, RunInput } from './types.js';
+import type { RunBody } from './resources/runs.js';
+import type { ClientTokenCreateParams, EndUser, RunInput, RunUiOptions } from './types.js';
 
 export { defaultInput };
 
@@ -171,6 +172,13 @@ export interface RunRouteOptions
    * 400.
    */
   mapInput?: ((body: unknown) => MaybePromise<RunInput | null | undefined>) | undefined;
+  /**
+   * Interactive answers for every run from this route (`{ catalogs, inline_catalog, mode }`). Set
+   * here, on your server, never taken from the browser; the profile must have "Interactive answers
+   * in your app" turned on. LigaX adds the drawing instructions on its side, so the page never sees
+   * them; views arrive as ```ligax-ui blocks in the stream, which `@ligaxai/genui-react` draws.
+   */
+  ui?: RunUiOptions | undefined;
 }
 
 export interface RunRouteHandlers {
@@ -201,6 +209,7 @@ export function createRunRoute(options: RunRouteOptions): RunRouteHandlers {
     allowAnonymous,
     allowCrossSite,
     mapInput,
+    ui,
     ...clientOptions
   } = options;
   requireProfile('createRunRoute', profileId);
@@ -223,9 +232,10 @@ export function createRunRoute(options: RunRouteOptions): RunRouteHandlers {
       }
       const conversationId = (body as { conversation_id?: unknown } | null)?.conversation_id;
 
-      const params: Omit<RunCreateParams, 'mode'> = {
+      const params: RunBody = {
         profile_id: profileId,
         input,
+        ...(ui ? { ui } : {}),
         ...(typeof conversationId === 'string' && CONVERSATION_ID.test(conversationId)
           ? { conversation_id: conversationId }
           : {}),
@@ -261,6 +271,8 @@ export interface RunProxyOptions
    * the profile's default model is used.
    */
   allowModel?: boolean | undefined;
+  /** Interactive answers for every proxied run — pinned here; a `ui` the browser sends is dropped. */
+  ui?: RunUiOptions | undefined;
 }
 
 /** What the browser may set on a proxied run. Everything else — `profile_id`, `end_user` — is the server's. */
@@ -281,6 +293,7 @@ export function createRunProxy(options: RunProxyOptions): RunRouteHandlers {
     allowAnonymous,
     allowCrossSite,
     allowModel,
+    ui,
     ...clientOptions
   } = options ?? ({} as RunProxyOptions);
   requireProfile('createRunProxy', profileId);
@@ -305,6 +318,7 @@ export function createRunProxy(options: RunProxyOptions): RunRouteHandlers {
       }
       body['mode'] ??= 'stream';
       body['profile_id'] = profileId;
+      if (ui) body['ui'] = ui;
       if (endUser) body['end_user'] = endUser;
       const idempotencyKey = request.headers.get('idempotency-key') ?? undefined;
       try {

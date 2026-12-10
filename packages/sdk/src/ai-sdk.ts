@@ -9,6 +9,7 @@ import { parseRunEvent, readSSE, type RunEvent } from './lib/lae.js';
 import { TextAssembler } from './lib/text-assembler.js';
 import { cachedTokenProvider, type TokenFetcher } from './lib/token-provider.js';
 import type { RunBody } from './resources/runs.js';
+import type { RunUiOptions } from './types.js';
 
 /**
  * `@ligaxai/sdk/ai-sdk` — Vercel AI SDK `ChatTransport`s so `useChat` from `@ai-sdk/react` talks to
@@ -157,6 +158,12 @@ export interface LigaXTransportOptions {
    * body, so only run fields belong there (`metadata`, `model`).
    */
   body?: Record<string, unknown> | undefined;
+  /**
+   * Direct mode: interactive answers for every run (`{ catalogs, inline_catalog, mode }`). In route
+   * mode set `ui` on `createRunRoute` instead — your server decides, not the page. Views arrive as
+   * ```ligax-ui blocks inside `text-delta` chunks, untouched; render them with `@ligaxai/genui-react`.
+   */
+  ui?: RunUiOptions | undefined;
   /** Route mode only: sent with the request to your route (e.g. `'include'` for cookies). */
   credentials?: RequestCredentials | undefined;
   fetch?: Fetch | undefined;
@@ -276,6 +283,7 @@ function directTransport<M extends UIMessage>(
         ...(opts.body as Record<string, unknown> | undefined),
         profile_id: profileId,
         input,
+        ...(options.ui ? { ui: options.ui } : {}),
         ...(conversationId ? { conversation_id: conversationId } : {}),
       };
       const stream = await client.runs.stream(body, {

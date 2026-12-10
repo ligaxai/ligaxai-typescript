@@ -1,0 +1,80 @@
+{
+  "name": "runs.saveUiState saves one view and returns every saved view",
+  "request": {
+    "method": "POST",
+    "path": "/runs/6f1c1a52-6a9f-4f5e-9d6a-1d2b3c4d5e6f/ui_state",
+    "headers": {
+      "authorization": "Bearer *",
+      "content-type": "application/json"
+    },
+    "body": {
+      "surface_id": "loan",
+      "state": {
+        "overrides": {
+          "amount": 2500000,
+          "tenure": 20
+        },
+        "ui": {
+          "tab": "monthly"
+        }
+      },
+      "end_user_id": "officer-1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_conf_ui_2"
+    },
+    "body": {
+      "object": "ui_state",
+      "run_id": "6f1c1a52-6a9f-4f5e-9d6a-1d2b3c4d5e6f",
+      "surfaces": {
+        "loan": {
+          "overrides": {
+            "amount": 2500000,
+            "tenure": 20
+          },
+          "ui": {
+            "tab": "monthly"
+          }
+        }
+      }
+    }
+  },
+  "expect": {
+    "call": "runs.saveUiState",
+    "args": [
+      "6f1c1a52-6a9f-4f5e-9d6a-1d2b3c4d5e6f",
+      {
+        "surface_id": "loan",
+        "state": {
+          "overrides": {
+            "amount": 2500000,
+            "tenure": 20
+          },
+          "ui": {
+            "tab": "monthly"
+          }
+        },
+        "end_user_id": "officer-1"
+      }
+    ],
+    "result": {
+      "object": "ui_state",
+      "run_id": "6f1c1a52-6a9f-4f5e-9d6a-1d2b3c4d5e6f",
+      "surfaces": {
+        "loan": {
+          "overrides": {
+            "amount": 2500000,
+            "tenure": 20
+          },
+          "ui": {
+            "tab": "monthly"
+          }
+        }
+      }
+    }
+  }
+}

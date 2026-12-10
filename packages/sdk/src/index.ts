@@ -13,7 +13,13 @@ export { VERSION } from './version.js';
 export * from './core/errors.js';
 
 export { Runs } from './resources/runs.js';
-export type { RunBody, RunCreateBody, RunEventsParams, RunWaitOptions } from './resources/runs.js';
+export type {
+  RunBody,
+  RunCreateBody,
+  RunEventsParams,
+  RunWaitOptions,
+  UiStateParams,
+} from './resources/runs.js';
 export { ClientTokens } from './resources/client-tokens.js';
 export { Conversations } from './resources/conversations.js';
 export { ConnectSessions } from './resources/connect-sessions.js';
@@ -83,8 +89,11 @@ export type {
   RunMode,
   RunOutput,
   RunStatus,
+  RunUiOptions,
   RunUsage,
   RunWebhookEvent,
+  UiState,
+  UiStateSaveParams,
   Usage as UsageReport,
   UsageGroupBy,
   WebhookDelivery,

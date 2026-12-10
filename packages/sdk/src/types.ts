@@ -31,6 +31,19 @@ export type RunCreateParams = RequestBody<'runs.create'>;
 export type RunInput = RunCreateParams['input'];
 export type RunMode = NonNullable<RunCreateParams['mode']>;
 export type EndUser = NonNullable<RunCreateParams['end_user']>;
+/**
+ * Interactive answers for a run: which catalogues a view may use (`ligax.ai:genui/ligax/v1`, or
+ * your inline catalogue's `catalogId`), an optional inline A2UI catalogue of your own components,
+ * and `mode` (`auto` — follow the profile, the default; `on` — insist; `off`). Only on a profile with
+ * "Interactive answers in your app" turned on. Views arrive as ```ligax-ui blocks in the text.
+ */
+export type RunUiOptions = Omit<NonNullable<RunCreateParams['ui']>, 'mode'> & {
+  mode?: NonNullable<RunCreateParams['ui']>['mode'] | undefined;
+};
+/** The saved state of the views in a run's answer (`GET`/`POST /runs/{run_id}/ui_state`). */
+export type UiState = JSONBody<'runs.getUiState', 200>;
+/** One view's state to save: `{ surface_id, state: { overrides, ui }, end_user_id? }`. */
+export type UiStateSaveParams = RequestBody<'runs.saveUiState'>;
 
 /** One recorded LAE frame from `GET /runs/{id}/events` (the JSON form). */
 export type RunEventRecord = components['schemas']['RunEvent'];

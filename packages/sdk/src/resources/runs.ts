@@ -6,14 +6,22 @@ import {
   type Run,
   type RunCreateParams,
   type RunEventList,
+  type RunUiOptions,
+  type UiState,
+  type UiStateSaveParams,
 } from '../types.js';
 import { APIResource } from './resource.js';
 import { seg, type CallOptions, type MutationOptions } from './shared.js';
 
 /** `POST /runs` body for `create`: `mode` is `wait` (default) or `async`; use `stream()` to stream. */
-export type RunCreateBody = Omit<RunCreateParams, 'mode'> & { mode?: 'wait' | 'async' | undefined };
-/** `POST /runs` body for `stream` and `wait`: the SDK sets `mode`. */
-export type RunBody = Omit<RunCreateParams, 'mode'>;
+export type RunCreateBody = RunBody & { mode?: 'wait' | 'async' | undefined };
+/** `POST /runs` body for `stream` and `wait`: the SDK sets `mode`. `ui.mode` defaults to `auto`. */
+export type RunBody = Omit<RunCreateParams, 'mode' | 'ui'> & { ui?: RunUiOptions | undefined };
+
+export interface UiStateParams {
+  /** The run's end user. Required with a secret key when the run has one; a client token uses its own. */
+  end_user_id?: string | undefined;
+}
 
 export interface RunWaitOptions extends MutationOptions {
   /** First poll delay after a `202`, in ms. Default 1000. Doubles per poll. */
@@ -118,6 +126,33 @@ export class Runs extends APIResource {
       })
       .asResponse();
     return RunStream.fromResponse(response, controller, runId);
+  }
+
+  /**
+   * `GET /runs/{run_id}/ui_state` — the saved state of the interactive views in the run's answer, by
+   * surface id. Empty until a view is changed.
+   */
+  getUiState(
+    runId: string,
+    params: UiStateParams = {},
+    options: CallOptions = {},
+  ): APIPromise<UiState> {
+    return this._client.get<UiState>(`/runs/${seg(runId)}/ui_state`, {
+      ...options,
+      query: { end_user_id: params.end_user_id },
+    });
+  }
+
+  /**
+   * `POST /runs/{run_id}/ui_state` — save one view's `{ overrides, ui }` (at most 16 KB a view, 8
+   * views a run). Answers with every saved view.
+   */
+  saveUiState(
+    runId: string,
+    body: UiStateSaveParams,
+    options: MutationOptions = {},
+  ): APIPromise<UiState> {
+    return this._client.post<UiState>(`/runs/${seg(runId)}/ui_state`, { ...options, body });
   }
 
   /** `POST /runs/{run_id}/cancel` — stop the run. A run that already ended is returned as is. */

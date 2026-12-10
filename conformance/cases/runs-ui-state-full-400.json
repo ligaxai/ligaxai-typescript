@@ -1,0 +1,61 @@
+{
+  "name": "runs.saveUiState surfaces a ninth view as a BadRequestError (never retried)",
+  "request": {
+    "method": "POST",
+    "path": "/runs/6f1c1a52-6a9f-4f5e-9d6a-1d2b3c4d5e6f/ui_state",
+    "headers": {
+      "authorization": "Bearer *"
+    },
+    "body": {
+      "surface_id": "ninth",
+      "state": {
+        "overrides": {
+          "amount": 2500000,
+          "tenure": 20
+        },
+        "ui": {
+          "tab": "monthly"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json",
+      "x-request-id": "req_conf_ui_3"
+    },
+    "body": {
+      "error": {
+        "type": "invalid_request_error",
+        "code": "ui_state_full",
+        "message": "An answer keeps at most 8 views.",
+        "param": "surface_id",
+        "request_id": "req_conf_ui_3"
+      }
+    }
+  },
+  "expect": {
+    "call": "runs.saveUiState",
+    "args": [
+      "6f1c1a52-6a9f-4f5e-9d6a-1d2b3c4d5e6f",
+      {
+        "surface_id": "ninth",
+        "state": {
+          "overrides": {
+            "amount": 2500000,
+            "tenure": 20
+          },
+          "ui": {
+            "tab": "monthly"
+          }
+        }
+      }
+    ],
+    "error": {
+      "class": "BadRequestError",
+      "status": 400,
+      "code": "ui_state_full"
+    }
+  }
+}

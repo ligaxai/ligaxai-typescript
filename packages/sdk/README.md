@@ -335,6 +335,71 @@ const { data } = await client.endUsers.connections.list('user-42'); // their own
 
 In React, `useConnectAccount()` from `@ligaxai/react` wraps `connectAccount`.
 
+### Show interactive answers
+
+An agent can answer with interactive views — charts, sliders, comparisons, what-ifs — instead of
+plain text. Turn on _Interactive answers in your app_ on the agent's profile, then ask for them with
+the run's `ui` option. LigaX adds the drawing instructions on its side, so they never reach your
+page; each view arrives inside the answer text as a ` ```ligax-ui ` block, which the SDK passes
+through untouched. `@ligaxai/genui-react` draws them.
+
+Set `ui` on your server route, never in the browser:
+
+```ts
+// app/api/chat/route.ts — server only
+import { createRunRoute } from '@ligaxai/sdk/next';
+
+export const { POST } = createRunRoute({
+  profileId: process.env.LIGAX_PROFILE_ID!,
+  resolveEndUser: async () => (await auth())?.user?.id,
+  ui: {
+    // The LigaX catalogue, plus your own components (an A2UI catalogue, at most 16 KB).
+    catalogs: ['ligax.ai:genui/ligax/v1', 'acme.example:bank/v1'],
+    inline_catalog: {
+      catalogId: 'acme.example:bank/v1',
+      components: {
+        ApplicationCard: {
+          description: 'One loan application',
+          properties: { applicant: { type: 'string' } },
+        },
+      },
+    },
+  },
+});
+```
+
+Render each assistant message with `GenUiMessage`, with the same components registered in the page:
+
+```tsx
+import { LIGAX_CATALOG, defineCatalog } from '@ligaxai/genui';
+import { GenUiMessage, GenUiProvider } from '@ligaxai/genui-react';
+import { z } from 'zod';
+
+const bank = defineCatalog({
+  id: 'acme.example:bank/v1',
+  extends: LIGAX_CATALOG,
+  components: {
+    ApplicationCard: {
+      description: 'One loan application',
+      props: z.object({ applicant: z.string() }),
+    },
+  },
+});
+
+<GenUiProvider catalog={bank} components={{ ApplicationCard }}>
+  {messages.map((m) =>
+    m.parts.map((p, i) => (p.type === 'text' ? <GenUiMessage key={i} text={p.text} /> : null)),
+  )}
+</GenUiProvider>;
+```
+
+To keep what the person changed (a slider moved, a scenario picked) across reloads, save each view
+on the run that wrote it with `client.runs.saveUiState(runId, { surface_id, state, end_user_id })`
+and read them back with `client.runs.getUiState(runId, { end_user_id })` — or let `ligaxViewState`
+from `@ligaxai/genui/adapters` do it through your route. A client token reads and saves only its own
+end user's runs. `ui.mode` is `auto` (follow the profile, the default), `on` (insist —
+`422 ui_not_enabled` when the profile has views off) or `off`.
+
 ## Webhooks
 
 LigaX can call your server when something happens, so you don't have to poll. Managing endpoints

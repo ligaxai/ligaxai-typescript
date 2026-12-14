@@ -9,6 +9,11 @@ Repository-level changes (tooling, docs, CI). Package changelogs are written by 
 
 ### Changed
 
+- Pull requests are limited to collaborators by the repository setting "Pull requests:
+  Collaborators only". The `contributors.yml` workflow and `.github/CONTRIBUTORS` are removed:
+  GitHub blocks `pull_request_target` in public repositories by default since 2026-12-02, so the
+  workflow failed to start on every pull request.
+
 - **Docs: each package README is the user guide and npm page.** The full guide moved from the
   repository README into `packages/sdk/README.md`; `@ligaxai/react` and `@ligaxai/widget` have
   complete pages of their own; the repository README is a short page for choosing a package.

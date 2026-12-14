@@ -28,6 +28,9 @@ alongside every substantive change (see "Living docs" in [`CLAUDE.md`](../CLAUDE
 
 - 2026-10-24 — CI gate (`ci-gate`) on `main` and `dev`, and an allow-list that closes pull requests
   from other logins. GitHub rulesets for `main`/`dev` are repository settings.
+- 2026-12-14 — The allow-list workflow is gone. GitHub blocks `pull_request_target` in public
+  repositories by default since 2026-12-02, so it failed to start on every pull request. The
+  repository setting "Pull requests: Collaborators only" does the same job without a workflow.
 
 ### @sadain
 
